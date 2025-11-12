@@ -1,0 +1,169 @@
+// 1. CRIAÇÃO DE CONSTRAINTS (Garantia de Unicidade)
+CREATE CONSTRAINT movie_id IF NOT EXISTS FOR (m:MOVIE) REQUIRE m.id IS UNIQUE;
+CREATE CONSTRAINT serie_id IF NOT EXISTS FOR (s:SERIE) REQUIRE s.id IS UNIQUE;
+CREATE CONSTRAINT user_id IF NOT EXISTS FOR (u:USER) REQUIRE u.id IS UNIQUE;
+CREATE CONSTRAINT actor_id IF NOT EXISTS FOR (a:ACTOR) REQUIRE a.id IS UNIQUE;
+CREATE CONSTRAINT director_id IF NOT EXISTS FOR (d:DIRECTOR) REQUIRE d.id IS UNIQUE;
+CREATE CONSTRAINT genre_name IF NOT EXISTS FOR (g:GENRE) REQUIRE g.name IS UNIQUE;
+
+// ----------------------------------------------------------------------
+// 2. CRIAÇÃO DE NÓS ESTÁTICOS (GENRE, ACTOR, DIRECTOR) e USUÁRIOS
+
+// GÊNEROS (10 Nós)
+MERGE (g1:GENRE {name: 'Ação'});
+MERGE (g2:GENRE {name: 'Comédia'});
+MERGE (g3:GENRE {name: 'Drama'});
+MERGE (g4:GENRE {name: 'Ficção Científica'});
+MERGE (g5:GENRE {name: 'Suspense'});
+MERGE (g6:GENRE {name: 'Aventura'});
+MERGE (g7:GENRE {name: 'Terror'});
+MERGE (g8:GENRE {name: 'Romance'});
+MERGE (g9:GENRE {name: 'Animação'});
+MERGE (g10:GENRE {name: 'Documentário'});
+
+// DIRETORES (6 Nós)
+MERGE (d1:DIRECTOR {id: 201, name: 'Steven Spielberg'});
+MERGE (d2:DIRECTOR {id: 202, name: 'Christopher Nolan'});
+MERGE (d3:DIRECTOR {id: 203, name: 'Greta Gerwig'});
+MERGE (d4:DIRECTOR {id: 204, name: 'Quentin Tarantino'});
+MERGE (d5:DIRECTOR {id: 205, name: 'Denis Villeneuve'});
+MERGE (d8:DIRECTOR {id: 208, name: 'Bong Joon-ho'});
+
+// ATORES (6 Nós)
+MERGE (a5:ACTOR {id: 105, name: 'Leonardo DiCaprio'});
+MERGE (a7:ACTOR {id: 107, name: 'Chris Evans'});
+MERGE (a8:ACTOR {id: 108, name: 'Scarlett Johansson'});
+MERGE (a9:ACTOR {id: 109, name: 'Brad Pitt'});
+MERGE (a10:ACTOR {id: 110, name: 'Emma Watson'});
+MERGE (a11:ACTOR {id: 111, name: 'Robert Downey Jr.'});
+
+// USUÁRIOS (12 Nós)
+MERGE (u1:USER {id: 501, name: 'Alice'});
+MERGE (u2:USER {id: 502, name: 'Bob'});
+MERGE (u3:USER {id: 503, name: 'Carlos'});
+MERGE (u4:USER {id: 504, name: 'Diana'});
+MERGE (u5:USER {id: 505, name: 'Eduardo'});
+MERGE (u6:USER {id: 506, name: 'Fernanda'});
+MERGE (u7:USER {id: 507, name: 'Gustavo'});
+MERGE (u8:USER {id: 508, name: 'Helena'});
+MERGE (u9:USER {id: 509, name: 'Igor'});
+MERGE (u10:USER {id: 510, name: 'Julia'});
+MERGE (u11:USER {id: 511, name: 'Kevin'});
+MERGE (u12:USER {id: 512, name: 'Laura'});
+
+
+// ----------------------------------------------------------------------
+// 3. CRIAÇÃO DE CONTEÚDO (MOVIE, SERIE) E RELACIONAMENTOS DE PRODUÇÃO/GÊNERO
+
+// Filme 1: Inception
+MERGE (m1:MOVIE {id: 301, title: 'Inception', release_year: 2010})
+    MERGE (m1)<-[:DIRECTED]-(d2)
+    MERGE (m1)<-[:ACTED_IN]-(a5)
+    WITH m1
+    MATCH (g4:GENRE {name: 'Ficção Científica'}) MERGE (m1)-[:IN_GENRE]->(g4)
+    WITH m1
+    MATCH (g1:GENRE {name: 'Ação'}) MERGE (m1)-[:IN_GENRE]->(g1);
+
+// Filme 2: Pulp Fiction
+MERGE (m2:MOVIE {id: 302, title: 'Pulp Fiction', release_year: 1994})
+    MERGE (m2)<-[:DIRECTED]-(d4)
+    MERGE (m2)<-[:ACTED_IN]-(a9)
+    WITH m2
+    MATCH (g5:GENRE {name: 'Suspense'}) MERGE (m2)-[:IN_GENRE]->(g5);
+
+// Filme 3: Little Women
+MERGE (m3:MOVIE {id: 303, title: 'Little Women', release_year: 2019})
+    MERGE (m3)<-[:DIRECTED]-(d3)
+    MERGE (m3)<-[:ACTED_IN]-(a10)
+    WITH m3
+    MATCH (g3:GENRE {name: 'Drama'}) MERGE (m3)-[:IN_GENRE]->(g3);
+
+// Série 1: The Queen's Gambit
+MERGE (s1:SERIE {id: 401, title: 'The Queen\'s Gambit', num_seasons: 1})
+    MERGE (s1)<-[:ACTED_IN]-(a10)
+    WITH s1
+    MATCH (g3:GENRE {name: 'Drama'}) MERGE (s1)-[:IN_GENRE]->(g3);
+
+// Série 2: Friends
+MERGE (s2:SERIE {id: 402, title: 'Friends', num_seasons: 10})
+    WITH s2
+    MATCH (g2:GENRE {name: 'Comédia'}) MERGE (s2)-[:IN_GENRE]->(g2);
+
+// Série 3: Loki
+MERGE (s3:SERIE {id: 403, title: 'Loki', num_seasons: 2})
+    WITH s3
+    MATCH (g4:GENRE {name: 'Ficção Científica'}) MERGE (s3)-[:IN_GENRE]->(g4)
+    WITH s3
+    MATCH (g1:GENRE {name: 'Ação'}) MERGE (s3)-[:IN_GENRE]->(g1);
+
+// Filme 4: Jaws
+MERGE (m4:MOVIE {id: 304, title: 'Jaws', release_year: 1975})
+    MERGE (m4)<-[:DIRECTED]-(d1)
+    WITH m4
+    MATCH (g5:GENRE {name: 'Suspense'}) MERGE (m4)-[:IN_GENRE]->(g5);
+
+// Filme 5: Parasite
+MERGE (m5:MOVIE {id: 305, title: 'Parasite', release_year: 2019})
+    MERGE (m5)<-[:DIRECTED]-(d8)
+    WITH m5
+    MATCH (g3:GENRE {name: 'Drama'}) MERGE (m5)-[:IN_GENRE]->(g3)
+    WITH m5
+    MATCH (g5:GENRE {name: 'Suspense'}) MERGE (m5)-[:IN_GENRE]->(g5);
+
+// Série 4: Breaking Bad
+MERGE (s4:SERIE {id: 404, title: 'Breaking Bad', num_seasons: 5})
+    WITH s4
+    MATCH (g3:GENRE {name: 'Drama'}) MERGE (s4)-[:IN_GENRE]->(g3)
+    WITH s4
+    MATCH (g5:GENRE {name: 'Suspense'}) MERGE (s4)-[:IN_GENRE]->(g5);
+
+// Série 5: The Office (US)
+MERGE (s5:SERIE {id: 405, title: 'The Office (US)', num_seasons: 9})
+    WITH s5
+    MATCH (g2:GENRE {name: 'Comédia'}) MERGE (s5)-[:IN_GENRE]->(g2);
+
+// Filme 6: Avengers: Endgame
+MERGE (m6:MOVIE {id: 306, title: 'Avengers: Endgame', release_year: 2019})
+    MERGE (m6)<-[:ACTED_IN]-(a7)
+    MERGE (m6)<-[:ACTED_IN]-(a8)
+    MERGE (m6)<-[:ACTED_IN]-(a11)
+    WITH m6
+    MATCH (g1:GENRE {name: 'Ação'}) MERGE (m6)-[:IN_GENRE]->(g1)
+    WITH m6
+    MATCH (g4:GENRE {name: 'Ficção Científica'}) MERGE (m6)-[:IN_GENRE]->(g4);
+
+
+// ----------------------------------------------------------------------
+// 4. CRIAÇÃO DE RELACIONAMENTOS DE VISUALIZAÇÃO (WATCHED) - Mais de 10
+
+// Alice
+MATCH (u:USER {id: 501}), (m:MOVIE {id: 301}) CREATE (u)-[:WATCHED {rating: 5, watched_date: date('2024-01-01')}]->(m);
+MATCH (u:USER {id: 501}), (s:SERIE {id: 403}) CREATE (u)-[:WATCHED {rating: 4, watched_date: date('2024-01-15')}]->(s);
+MATCH (u:USER {id: 501}), (m:MOVIE {id: 306}) CREATE (u)-[:WATCHED {rating: 5, watched_date: date('2024-02-10')}]->(m);
+
+// Bob
+MATCH (u:USER {id: 502}), (s:SERIE {id: 402}) CREATE (u)-[:WATCHED {rating: 5, watched_date: date('2023-11-01')}]->(s);
+MATCH (u:USER {id: 502}), (s:SERIE {id: 405}) CREATE (u)-[:WATCHED {rating: 4, watched_date: date('2023-12-01')}]->(s);
+
+// Carlos
+MATCH (u:USER {id: 503}), (m:MOVIE {id: 302}) CREATE (u)-[:WATCHED {rating: 5, watched_date: date('2024-03-20')}]->(m);
+MATCH (u:USER {id: 503}), (m:MOVIE {id: 305}) CREATE (u)-[:WATCHED {rating: 4, watched_date: date('2024-04-01')}]->(m);
+MATCH (u:USER {id: 503}), (s:SERIE {id: 404}) CREATE (u)-[:WATCHED {rating: 5, watched_date: date('2024-04-15')}]->(s);
+
+// Diana
+MATCH (u:USER {id: 504}), (m:MOVIE {id: 303}) CREATE (u)-[:WATCHED {rating: 5, watched_date: date('2024-05-10')}]->(m);
+MATCH (u:USER {id: 504}), (s:SERIE {id: 401}) CREATE (u)-[:WATCHED {rating: 5, watched_date: date('2024-05-20')}]->(s);
+
+// Outros
+MATCH (u:USER {id: 505}), (m:MOVIE {id: 301}) CREATE (u)-[:WATCHED {rating: 3, watched_date: date('2024-06-01')}]->(m);
+MATCH (u:USER {id: 506}), (s:SERIE {id: 402}) CREATE (u)-[:WATCHED {rating: 4, watched_date: date('2024-07-01')}]->(s);
+MATCH (u:USER {id: 507}), (m:MOVIE {id: 304}) CREATE (u)-[:WATCHED {rating: 4, watched_date: date('2024-08-01')}]->(m);
+MATCH (u:USER {id: 508}), (m:MOVIE {id: 306}) CREATE (u)-[:WATCHED {rating: 3, watched_date: date('2024-09-01')}]->(m);
+MATCH (u:USER {id: 509}), (s:SERIE {id: 405}) CREATE (u)-[:WATCHED {rating: 5, watched_date: date('2024-10-01')}]->(s);
+MATCH (u:USER {id: 510}), (m:MOVIE {id: 305}) CREATE (u)-[:WATCHED {rating: 4, watched_date: date('2024-11-01')}]->(m);
+MATCH (u:USER {id: 511}), (s:SERIE {id: 404}) CREATE (u)-[:WATCHED {rating: 3, watched_date: date('2024-11-15')}]->(s);
+MATCH (u:USER {id: 512}), (m:MOVIE {id: 303}) CREATE (u)-[:WATCHED {rating: 5, watched_date: date('2024-12-01')}]->(m);
+
+
+// 5. RETORNO PARA CONFIRMAÇÃO
+MATCH (n) RETURN n LIMIT 25
